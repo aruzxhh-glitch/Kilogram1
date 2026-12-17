@@ -28,16 +28,13 @@ function mountScale(el,onChange){
   <circle cx="150" cy="130" r="124" fill="var(--bg)"/><circle cx="150" cy="130" r="114" fill="var(--sheet)"/>${t}
   <text x="150" y="176" text-anchor="middle" font-family="Unbounded" font-size="10" fill="var(--mut)">кг</text>
   <g id="nd" transform="rotate(${ang(MIN)} 150 130)"><path d="M148.5 130l1.5-98 1.5 98z" fill="#f04a24"/><circle cx="150" cy="130" r="8" fill="var(--ink)"/></g></svg>
-  <div class="track"><div class="cord"></div><div class="ring" role="slider" tabindex="0" aria-label="Кольцо весов: тяни вбок" aria-valuemin="${MIN}" aria-valuemax="${MAX}"></div></div><div class="pm"><button type="button" data-d="-1">− 1 кг</button><button type="button" data-d="1">+ 1 кг</button></div>`;
-  const ring=el.querySelector('.ring'),cord=el.querySelector('.cord'),nd=el.querySelector('#nd');
-  let kg=MIN,y=0,drag=false,sy=0,locked=false;
-  const set=v=>{y=Math.max(0,Math.min(PULL,v));kg=Math.round(MIN+y/PULL*(MAX-MIN));ring.style.left=cord.style.width=(y/PULL*100)+'%';
-    nd.setAttribute('transform',`rotate(${ang(kg)} 150 130)`);ring.setAttribute('aria-valuenow',kg);onChange&&onChange(kg)};
-  ring.onpointerdown=e=>{if(locked)return;drag=true;sy=e.clientX-y/PULL*ring.parentNode.clientWidth;ring.setPointerCapture(e.pointerId)};
-  ring.onpointermove=e=>{if(drag)set((e.clientX-sy)/ring.parentNode.clientWidth*PULL)};ring.onpointerup=ring.onpointercancel=()=>drag=false;
-  el.querySelectorAll('.pm button').forEach(b=>b.onclick=()=>{if(!locked)set((kg+ +b.dataset.d-MIN)/(MAX-MIN)*PULL)});
-  ring.onkeydown=e=>{if(locked)return;if(e.key=='ArrowDown'||e.key=='ArrowRight')set(y+PULL/150);if(e.key=='ArrowUp'||e.key=='ArrowLeft')set(y-PULL/150)};
-  return{get kg(){return kg},lock(v){locked=v},reset(){set(0)}};
+  <input class="kgin" type="text" inputmode="numeric" maxlength="3" placeholder="Ваш вес, кг" aria-label="Ваш вес в килограммах от 31 до ${MAX}">`;
+  const inp=el.querySelector('.kgin'),nd=el.querySelector('#nd');
+  let kg=MIN;
+  const set=v=>{kg=v>MIN&&v<=MAX?v:MIN;nd.setAttribute('transform',`rotate(${ang(kg)} 150 130)`);onChange&&onChange(kg)};
+  inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'');set(+inp.value)};
+  inp.onkeydown=e=>{if(e.key=='Enter'&&kg>MIN)document.getElementById('ok')?.click()};
+  return{get kg(){return kg},lock(v){inp.disabled=v},reset(){inp.value='';set(0)}};
 }
 const ICO={'home.html':'<path d="M4 6h16M4 12h16M4 18h10"/>','chat.html':'<path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-5 4v-4H5a1 1 0 01-1-1V6a1 1 0 011-1z"/>','rating.html':'<path d="M6 20V11M12 20V4M18 20v-6"/>','reels.html':'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.2v5.6l4.5-2.8z"/>','kilopoisk.html':'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l3-5h3L6 9M9 9l3-5h3l-3 5M15 9l3-5h3v5"/>','music.html':'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>','admin.html':'<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>','dm.html':'<path d="M4 6a1 1 0 011-1h14a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1z"/><path d="M4 7l8 6 8-6"/>'};
 const admItem=on=>`<a href="admin.html" ${on?'aria-current="page"':''}><svg viewBox="0 0 24 24">${ICO['admin.html']}</svg>Админка</a>`;

@@ -90,7 +90,7 @@
   <h2>Взвешивание</h2>
   <div id="sc"></div>
   <div class="readout"><span id="rd">0</span> <small>кг</small></div>
-  <p id="hint">Потяни кольцо вбок →</p>
+  <p id="hint">Впиши вес: от 31 до 180 кг</p>
   <p class="err" id="err1"></p>
   <button class="btn" id="ok" disabled>Подтвердить вес</button>
  </div>
@@ -193,7 +193,7 @@ $('rm').onclick=()=>{img='';$('prev').hidden=true};
 $('pub').onclick=()=>{const t=$('txt').value.trim();if((!t&&!img)||!KG.tok)return;net.send({type:'post',text:t,img});$('txt').value='';img='';$('prev').hidden=true};
 
 // ── окно входа ──
-const sc=mountScale($('sc'),k=>{$('rd').textContent=k;$('ok').disabled=k<=30;$('hint').textContent=k<=30?'Потяни кольцо вбок →':'Достаточно? Или потяни ещё'});
+const sc=mountScale($('sc'),k=>{$('rd').textContent=k;$('ok').disabled=k<=30;$('hint').textContent=k<=30?'Впиши вес: от 31 до 180 кг':'Проверь и подтверди'});
 const show=id=>{['sa','s1','s2','s3','sp'].forEach(s=>$(s).classList.toggle('on',s==id))};
 function setTab(m){mode=m;$('tl').classList.toggle('on',m=='login');$('tr').classList.toggle('on',m=='register');
  $('sub').textContent=m=='login'?'Войти':'Далее';$('pw').autocomplete=m=='login'?'current-password':'new-password';$('pwh').hidden=m=='login';$('err').textContent=''}
