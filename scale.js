@@ -28,13 +28,14 @@ function mountScale(el,onChange){
   <circle cx="150" cy="130" r="124" fill="var(--bg)"/><circle cx="150" cy="130" r="114" fill="var(--sheet)"/>${t}
   <text x="150" y="176" text-anchor="middle" font-family="Unbounded" font-size="10" fill="var(--mut)">кг</text>
   <g id="nd" transform="rotate(${ang(MIN)} 150 130)"><path d="M148.5 130l1.5-98 1.5 98z" fill="#f04a24"/><circle cx="150" cy="130" r="8" fill="var(--ink)"/></g></svg>
-  <div class="track"><div class="cord"></div><div class="ring" role="slider" tabindex="0" aria-label="Кольцо весов: потяни вниз" aria-valuemin="${MIN}" aria-valuemax="${MAX}"></div></div><div style="height:${PULL+30}px"></div>`;
+  <div class="track"><div class="cord"></div><div class="ring" role="slider" tabindex="0" aria-label="Кольцо весов: тяни вбок" aria-valuemin="${MIN}" aria-valuemax="${MAX}"></div></div><div class="pm"><button type="button" data-d="-1">− 1 кг</button><button type="button" data-d="1">+ 1 кг</button></div>`;
   const ring=el.querySelector('.ring'),cord=el.querySelector('.cord'),nd=el.querySelector('#nd');
   let kg=MIN,y=0,drag=false,sy=0,locked=false;
-  const set=v=>{y=Math.max(0,Math.min(PULL,v));kg=Math.round(MIN+y/PULL*(MAX-MIN));ring.style.top=y+'px';cord.style.height=(y+8)+'px';
+  const set=v=>{y=Math.max(0,Math.min(PULL,v));kg=Math.round(MIN+y/PULL*(MAX-MIN));ring.style.left=cord.style.width=(y/PULL*100)+'%';
     nd.setAttribute('transform',`rotate(${ang(kg)} 150 130)`);ring.setAttribute('aria-valuenow',kg);onChange&&onChange(kg)};
-  ring.onpointerdown=e=>{if(locked)return;drag=true;sy=e.clientY-y;ring.setPointerCapture(e.pointerId)};
-  ring.onpointermove=e=>{if(drag)set(e.clientY-sy)};ring.onpointerup=()=>drag=false;
+  ring.onpointerdown=e=>{if(locked)return;drag=true;sy=e.clientX-y/PULL*ring.parentNode.clientWidth;ring.setPointerCapture(e.pointerId)};
+  ring.onpointermove=e=>{if(drag)set((e.clientX-sy)/ring.parentNode.clientWidth*PULL)};ring.onpointerup=ring.onpointercancel=()=>drag=false;
+  el.querySelectorAll('.pm button').forEach(b=>b.onclick=()=>{if(!locked)set((kg+ +b.dataset.d-MIN)/(MAX-MIN)*PULL)});
   ring.onkeydown=e=>{if(locked)return;if(e.key=='ArrowDown'||e.key=='ArrowRight')set(y+PULL/150);if(e.key=='ArrowUp'||e.key=='ArrowLeft')set(y-PULL/150)};
   return{get kg(){return kg},lock(v){locked=v},reset(){set(0)}};
 }
@@ -239,7 +240,7 @@ addEventListener('DOMContentLoaded',()=>{
  const rail=document.querySelector('.rail');if(!rail)return;
  const btn=document.createElement('button'),box=document.createElement('div');
  btn.type='button';btn.className='mbtn';btn.innerHTML='<b>☰</b>Ещё';box.id='more';
- rail.querySelector('nav').after(btn);document.body.append(box);
+ rail.querySelector('nav').append(btn);document.body.append(box);
  btn.onclick=e=>{e.stopPropagation();if(box.classList.toggle('on')){
   const list=[['groups.html','Сообщества'],['music.html','Музыка'],['rating.html','Рейтинг']];
   if(KG.staff)list.push(['admin.html','Админка']);
